@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بحث بيانات الطلاب — KSIU</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .wrap { width: 100%; max-width: 600px; }
+
+  .header-card { background: #fff; border-radius: 16px; border: 1px solid #e3e8f0; padding: 1.5rem; margin-bottom: 1.25rem; text-align: center; }
+  .logo-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0.75rem; }
+  .logo-circle { width: 44px; height: 44px; border-radius: 50%; background: #1a3a5c; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #f0c040; letter-spacing: 1px; }
+  .univ-name { text-align: left; }
+  .univ-name p:first-child { font-size: 15px; font-weight: 700; color: #1a3a5c; }
+  .univ-name p:last-child { font-size: 11px; color: #888; }
+  .exam-badge { display: inline-block; background: #eaf3ff; color: #1a5cb5; font-size: 12px; padding: 4px 14px; border-radius: 20px; margin-bottom: 0.5rem; font-weight: 600; }
+  .header-card h1 { font-size: 20px; font-weight: 700; color: #1a3a5c; margin-bottom: 4px; }
+  .header-card p { font-size: 13px; color: #888; }
+
+  .search-card { background: #fff; border-radius: 16px; border: 1px solid #e3e8f0; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .search-label { font-size: 13px; color: #555; margin-bottom: 8px; display: block; font-weight: 600; }
+  .search-row { display: flex; gap: 8px; }
+  .search-row input { flex: 1; height: 44px; padding: 0 14px; border: 1.5px solid #d0d8e8; border-radius: 10px; font-size: 15px; color: #222; background: #f8fafd; transition: border 0.2s; outline: none; }
+  .search-row input:focus { border-color: #378ADD; background: #fff; box-shadow: 0 0 0 3px rgba(55,138,221,0.1); }
+  .search-row button { height: 44px; padding: 0 22px; border: none; border-radius: 10px; background: #1a3a5c; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.2s; white-space: nowrap; }
+  .search-row button:hover { background: #245080; }
+  .search-icon { font-size: 16px; }
+
+  .result-card { background: #fff; border-radius: 16px; border: 1px solid #e3e8f0; padding: 1.5rem; }
+  .avatar { width: 54px; height: 54px; border-radius: 50%; background: #ddeeff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #1a5cb5; flex-shrink: 0; }
+  .name-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; }
+  .name-info p:first-child { font-size: 16px; font-weight: 700; color: #1a3a5c; }
+  .name-info p:last-child { font-size: 13px; color: #888; margin-top: 3px; }
+  .divider { border: none; border-top: 1px solid #eef1f7; margin: 1rem 0; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { background: #f4f7fc; border-radius: 10px; padding: 10px 14px; }
+  .field-label { font-size: 11px; color: #888; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .field-value { font-size: 14px; font-weight: 700; color: #1a3a5c; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+  .badge-blue { background: #ddeeff; color: #1a5cb5; }
+  .badge-green { background: #dff5e8; color: #1a7a3c; }
+
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: #aaa; }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+  .not-found { text-align: center; padding: 2rem 1rem; color: #c0392b; }
+  .not-found .icon { font-size: 40px; margin-bottom: 10px; }
+  .not-found p { font-size: 14px; font-weight: 600; }
+  .not-found span { font-size: 12px; color: #999; display: block; margin-top: 4px; }
+
+  .footer { text-align: center; margin-top: 1.5rem; font-size: 11px; color: #bbb; }
+
+  @media (max-width: 480px) {
+    .fields { grid-template-columns: 1fr; }
+    .search-row button span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header-card">
+    <div class="logo-row">
+      <div class="logo-circle">KSIU</div>
+      <div class="univ-name">
+        <p>King Salman International University</p>
+        <p>Ministry of Higher Education — Registration & Examinations</p>
+      </div>
+    </div>
+    <div class="exam-badge">2025/2026 — Spring Semester</div>
+    <h1>🎓 Student Exam Lookup</h1>
+    <p>Occupational Health Nursing — PCA231 — TUR Library L4</p>
+  </div>
+
+  <div class="search-card">
+    <label class="search-label">🔍 أدخل الـ Student ID الخاص بك</label>
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="مثال: 222100900" maxlength="10" />
+      <button onclick="search()">
+        <span class="search-icon">🔎</span>
+        <span>بحث</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="result-card">
+      <div class="empty-state">
+        <div class="icon">🎓</div>
+        <p>ابحث عن بياناتك بإدخال الـ Student ID</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© 2026 King Salman International University — University Information Center</div>
+</div>
+
+<script>
+const students = [
+  {id:"221101328",sit:217,name:"Mostafa Taher Hefny Mahmoud"},
+  {id:"222100900",sit:218,name:"Ahmed Hesham Mahmoud Elshnawy"},
+  {id:"222100902",sit:219,name:"Ahmed Saad Sabry Abd Elaty Mohamed Eldeeb"},
+  {id:"222100907",sit:220,name:"Hasnaa Hasan Ebrahim Ali Shelel"},
+  {id:"222100909",sit:221,name:"Hanan Hany Moussa Mohamed Hegazy"},
+  {id:"222100910",sit:222,name:"Mahmoud Ali Hamed El Shafey"},
+  {id:"222100912",sit:223,name:"Doaa Reda Abd Elmoneim Abdelhamid"},
+  {id:"222100913",sit:224,name:"Ahmed Emad Abd Elfatah Ebrahim"},
+  {id:"222100914",sit:225,name:"Omnia Elsayed Ragab Elkassas"},
+  {id:"222100918",sit:226,name:"Asma Ashraf Khalaf Khalifa"},
+  {id:"222100921",sit:227,name:"Ahmed Mohamed Mohamed Abdelnby"},
+  {id:"222100922",sit:228,name:"Shahd Dawoud Abdelfatah Osman Elghandour"},
+  {id:"222100924",sit:229,name:"Basmala Elsayed Mohammed Mohammed Ibrahim"},
+  {id:"222100926",sit:230,name:"Amr Mohamed Imran Mohamed Imran"},
+  {id:"222100927",sit:231,name:"Kerolos Youssif Samir Gergis"},
+  {id:"222100928",sit:232,name:"Malak Hassan Mousa Mohamed"},
+  {id:"222100929",sit:233,name:"Haneen Mohamed Hussein Mahmoud El Bayoumi"},
+  {id:"222100930",sit:234,name:"Sondos Mohamed Sabry Nasr Afefey"},
+  {id:"222100933",sit:235,name:"Nourhan Hussein Musa Jebali"},
+  {id:"222100935",sit:236,name:"Bahaa Mohamed Gamil Abdelhamid"},
+  {id:"222100936",sit:237,name:"Ebtsam Shaban Saad Zharan"},
+  {id:"222100939",sit:238,name:"Donia Moustafa Samir Moustafa"},
+  {id:"222100941",sit:239,name:"Abdalazim Mohammed Abdalazim Mohammed"},
+  {id:"222100942",sit:240,name:"Haneen Ahmed Ahmed Altor"},
+  {id:"222100943",sit:241,name:"Alaa Ali Mohamed Berbsh"},
+  {id:"222100944",sit:242,name:"Abdelhaseb Mohamed Abdelhaseb Abdelrahman"},
+  {id:"222100945",sit:243,name:"Noura Fouad Mohamed Ahmed Eissa"},
+  {id:"222100947",sit:244,name:"Abdelrahman Rajab Mohamed Abdelwahab Kassem"},
+  {id:"222100950",sit:245,name:"Adham Adel Ali Ghazal"},
+  {id:"222100951",sit:246,name:"Osama Abdelmonem Mohamed Mohamed Arafa"},
+  {id:"222100952",sit:247,name:"Shahd Mohamed Bassam Elhossinykhalil"},
+  {id:"222100953",sit:248,name:"Mahmoud Khaled Abdelsalam Ebrahem"},
+  {id:"222100954",sit:249,name:"Mustafa Mohamed Abdelhamid Shafiy"},
+  {id:"222100955",sit:250,name:"Aya Mohamed Soliman Mohamed Afify"},
+  {id:"222100957",sit:251,name:"Esraa Hassan Fouad Abo Gomaa"},
+  {id:"222100962",sit:252,name:"Mahmoud Elsayed Abdelhamid Mansour"},
+  {id:"222100965",sit:253,name:"Mahmoud Ahmed Omar Mahmoud"},
+  {id:"222100967",sit:254,name:"Abrar Mohamed Hassan Hassan Ali"},
+  {id:"222100968",sit:255,name:"Habiba Abdel Hamid Salama Salamah"},
+  {id:"222100969",sit:256,name:"Rahma Medhat Ibrahim Mohammed"},
+  {id:"222100971",sit:257,name:"Sarah Eid Abdelazem Abo Zaid Hasanien"},
+  {id:"222100972",sit:258,name:"Hazem Ali Mohamed Abdel Azim"},
+  {id:"222100973",sit:259,name:"Nada Elsayed Atia Farh"},
+  {id:"222100975",sit:260,name:"Amr Abbas Abbas Elshobary"},
+  {id:"222100977",sit:261,name:"Mohmed Ramaden Mabrouk Elwraqy"},
+  {id:"222100978",sit:262,name:"Moustafa Hany Moustafa Salem"},
+  {id:"222100979",sit:263,name:"Ahmed Mohamed El Azeez Elhameed"},
+  {id:"222100980",sit:264,name:"Mahmoud Freed Abdelmeged Amosa"},
+  {id:"222100981",sit:265,name:"Rahma Ayman Abdalhakem Mohamed"},
+  {id:"222100982",sit:266,name:"Mostafa Said Mahmoud Sayed"},
+  {id:"222100984",sit:267,name:"Nada Mohamed Gomaa Mahamed"},
+  {id:"222100985",sit:268,name:"Mabrok Mohammad Mabrok Algamal"},
+  {id:"222100987",sit:269,name:"Ahmed Mahmoud Mohamed Mahmoud Elsamahy"},
+  {id:"222100988",sit:270,name:"Hamza Elsayed Mohamed Moustafa Omar"},
+  {id:"222100989",sit:271,name:"Shahd Abdelwahab Tolba Mohamed Khedr"},
+  {id:"222100990",sit:272,name:"Shereen Abdel Hamid Mohamed Saad Jamei"},
+  {id:"222100992",sit:273,name:"Mohamed Hassan Mohamed Mohamed Enany"},
+  {id:"222100993",sit:274,name:"Waseem Mosaad Shehata Hamed"},
+  {id:"222100995",sit:275,name:"Tasneem Ahmed Elmetwilly Ebraheem"},
+  {id:"222100996",sit:276,name:"Rowan Aldakhli Abdallah Aldakhli"},
+  {id:"222100998",sit:277,name:"Shahd Mohamed Abdlmoghney Mohamed"},
+  {id:"222100999",sit:278,name:"Ahmed Ammar Soliman Mohamed"},
+  {id:"222101000",sit:279,name:"Ehab Farag Eid Yousef"},
+  {id:"222101001",sit:280,name:"Bilal Ahmed Ibrahim Desouky"},
+  {id:"222101002",sit:281,name:"Mohamed Abdelaziz Helal Shehata Azzam"},
+  {id:"222101003",sit:282,name:"Nada Ashraf Atito Mohamed"},
+  {id:"222101004",sit:283,name:"Ahmed Hisham Mohamed Ali Shibl"},
+  {id:"222101005",sit:284,name:"Abdelghany Ahmed Abdelghany Abdelghany"},
+  {id:"222101006",sit:285,name:"Ebrahim Ramadan Sayim Abwaleala"},
+  {id:"222101007",sit:286,name:"Mustafa Adel Abdel Aleem Ahmed"},
+  {id:"222101010",sit:287,name:"Mohamed Ahmed Taha Ibrahim"},
+  {id:"222101011",sit:288,name:"Ahmed Mamdouh Ali Mohamed"},
+  {id:"222101014",sit:289,name:"Mohamed Sherif Naeem Khalafallah"},
+  {id:"222101016",sit:290,name:"Alaa Ibrahim Mohamed Hessen Ellemy"},
+  {id:"222101020",sit:291,name:"Ahmed Ali Khalaf Zawaky"},
+  {id:"222101023",sit:292,name:"Ahmed Eid Mohamed Eid Habib"},
+  {id:"222101024",sit:293,name:"Abd Elmaged Essam Abd Elmaged Elsayad"},
+  {id:"222101025",sit:294,name:"Ahmed Walid Abd Elhamed Abo Esmail"},
+  {id:"222101027",sit:295,name:"Ahmed Magdy Eldsoky Khafagy"},
+  {id:"222101030",sit:296,name:"Engy Elaraby Mohamed Ahmed Razik"},
+  {id:"222103642",sit:297,name:"Mariam Mostafa Mabrouk Mostafa"}
+];
+
+function getInitials(name) {
+  const parts = name.trim().split(' ');
+  return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
+
+function search() {
+  const val = document.getElementById('searchInput').value.trim();
+  const res = document.getElementById('result');
+  if (!val) {
+    res.innerHTML = '<div class="result-card"><div class="not-found"><div class="icon">⚠️</div><p>يرجى إدخال الـ Student ID أولاً</p></div></div>';
+    return;
+  }
+  const s = students.find(x => x.id === val);
+  if (!s) {
+    res.innerHTML = '<div class="result-card"><div class="not-found"><div class="icon">❌</div><p>لم يتم العثور على طالب بهذا الـ ID</p><span>تأكد من الرقم وحاول مرة أخرى</span></div></div>';
+    return;
+  }
+  res.innerHTML = `
+    <div class="result-card">
+      <div class="name-row">
+        <div class="avatar">${getInitials(s.name)}</div>
+        <div class="name-info">
+          <p>${s.name}</p>
+          <p>Nursing — Faculty of Health Sciences</p>
+        </div>
+      </div>
+      <hr class="divider">
+      <div class="fields">
+        <div class="field">
+          <div class="field-label">🪪 Student ID</div>
+          <div class="field-value">${s.id}</div>
+        </div>
+        <div class="field">
+          <div class="field-label">💺 Seat Number</div>
+          <div class="field-value">${s.sit}</div>
+        </div>
+        <div class="field">
+          <div class="field-label">📚 Course Code</div>
+          <div class="field-value">PCA231</div>
+        </div>
+        <div class="field">
+          <div class="field-label">🏛️ Exam Room</div>
+          <div class="field-value">TUR Library — L4</div>
+        </div>
+        <div class="field">
+          <div class="field-label">🕐 Exam Time</div>
+          <div class="field-value">11:00 AM – 12:00 PM</div>
+        </div>
+        <div class="field">
+          <div class="field-label">📅 Exam Date</div>
+          <div class="field-value">2026-06-13</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge badge-blue">🏫 King Salman International University</span>
+        <span class="badge badge-green">✅ Registered</span>
+      </div>
+    </div>`;
+}
+
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') search();
+});
+</script>
+</body>
+</html>
